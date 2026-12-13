@@ -9,6 +9,8 @@ import { content as healthHealthcare } from "./07-health-healthcare";
 import { content as scienceResearch } from "./08-science-research";
 import { content as socialMedia } from "./09-social-media";
 import { content as governmentPublicServices } from "./10-government-public-services";
+import { content as crimePunishment } from "./11-crime-punishment";
+import { content as povertyInequality } from "./12-poverty-inequality";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
@@ -22,4 +24,6 @@ export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
   "science-research": scienceResearch,
   "social-media": socialMedia,
   "government-public-services": governmentPublicServices,
+  "crime-punishment": crimePunishment,
+  "poverty-inequality": povertyInequality,
 };
