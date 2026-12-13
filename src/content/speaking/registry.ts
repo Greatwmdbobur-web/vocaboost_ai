@@ -4,6 +4,9 @@ import { content as family } from "./02-family";
 import { content as friends } from "./03-friends";
 import { content as hobbies } from "./04-hobbies";
 import { content as education } from "./05-education";
+import { content as work } from "./06-work";
+import { content as dailyRoutine } from "./07-daily-routine";
+import { content as food } from "./08-food";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
@@ -12,4 +15,7 @@ export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
   friends,
   hobbies,
   education,
+  work,
+  "daily-routine": dailyRoutine,
+  food,
 };
