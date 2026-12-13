@@ -1,0 +1,15 @@
+import type { SpeakingTopicContent } from "../types";
+import { content as introduction } from "./01-introduction";
+import { content as family } from "./02-family";
+import { content as friends } from "./03-friends";
+import { content as hobbies } from "./04-hobbies";
+import { content as education } from "./05-education";
+
+/** Topic slug -> content. A topic appears here only once its items are written. */
+export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
+  introduction,
+  family,
+  friends,
+  hobbies,
+  education,
+};
