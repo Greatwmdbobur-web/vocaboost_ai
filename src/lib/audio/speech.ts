@@ -32,17 +32,50 @@ export function hasAccentVoice(accent: Accent) {
   return loadVoices().some((v) => v.lang === lang);
 }
 
+// ---- playback state (shared, so any Stop button can stop any audio) ----
+let generation = 0;
+let speakingNow = false;
+const listeners = new Set<() => void>();
+function setSpeaking(v: boolean) {
+  if (speakingNow === v) return;
+  speakingNow = v;
+  listeners.forEach((l) => l());
+}
+export function subscribeSpeaking(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+export const isSpeaking = () => speakingNow;
+
 export function speak(text: string, opts: { accent?: Accent; rate?: number; onEnd?: () => void } = {}) {
   if (!ttsSupported()) return false;
+  const my = ++generation;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const v = voiceFor(opts.accent ?? "uk");
   if (v) u.voice = v;
   u.lang = opts.accent === "us" ? "en-US" : "en-GB";
   u.rate = opts.rate ?? 1;
-  if (opts.onEnd) u.onend = opts.onEnd;
+  // Callbacks from an utterance that was stopped or replaced are ignored,
+  // so a stopped dialogue does not carry on to its next line.
+  u.onend = () => {
+    if (my !== generation) return;
+    setSpeaking(false);
+    opts.onEnd?.();
+  };
+  u.onerror = () => {
+    if (my === generation) setSpeaking(false);
+  };
+  setSpeaking(true);
   window.speechSynthesis.speak(u);
   return true;
+}
+
+/** Stop whatever is playing, including a dialogue that plays line after line. */
+export function stopSpeaking() {
+  generation++;
+  if (ttsSupported()) window.speechSynthesis.cancel();
+  setSpeaking(false);
 }
 
 // ---- recognition ----

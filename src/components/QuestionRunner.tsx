@@ -10,6 +10,7 @@ import { speak } from "@/lib/audio/speech";
 import { SpeakButtons } from "./SpeakButtons";
 import { SaveButton } from "./SaveButton";
 import { Bar } from "./ui";
+import { StopAudioButton, useStopOnUnmount } from "./StopAudio";
 
 interface Props {
   questions: Question[];
@@ -32,6 +33,7 @@ export function QuestionRunner({ questions, title, module, timedSeconds, listeni
   const [left, setLeft] = useState(timedSeconds ?? 0);
   const inputRef = useRef<HTMLInputElement>(null);
   const q = questions[idx];
+  useStopOnUnmount();
   const done = idx >= questions.length;
   const item = useMemo(() => (q ? getLearnItem(q.itemKey) : undefined), [q]);
 
@@ -127,6 +129,7 @@ export function QuestionRunner({ questions, title, module, timedSeconds, listeni
           <div className="flex items-center gap-2">
             <button className="btn-ghost" onClick={() => speak(q.audioText!, { accent: state.settings.accent })}>🔊 Play again</button>
             <button className="btn-ghost" onClick={() => speak(q.audioText!, { accent: state.settings.accent, rate: 0.7 })}>🐢 Slow</button>
+            <StopAudioButton />
           </div>
         )}
         {q.prompt && <p className={`font-medium ${q.prompt.length < 40 ? "text-xl" : "text-base"}`}>{q.prompt}</p>}

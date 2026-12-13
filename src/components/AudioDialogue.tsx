@@ -1,9 +1,10 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DialogueLine, LearnItem, VideoResource } from "@/content/types";
 import { speak } from "@/lib/audio/speech";
 import { useStore } from "@/lib/data/store";
 import { saveToNotebook } from "@/lib/engine/state";
+import { StopAudioButton, useSpeaking, useStopOnUnmount } from "./StopAudio";
 
 function Highlighted({ text, terms }: { text: string; terms: LearnItem[] }) {
   const parts = useMemo(() => {
@@ -29,6 +30,9 @@ function Highlighted({ text, terms }: { text: string; terms: LearnItem[] }) {
 export function TopicMedia({ videos, dialogue, items, topicTitle }: { videos: VideoResource[]; dialogue: DialogueLine[]; items: LearnItem[]; topicTitle: string }) {
   const { state, update } = useStore();
   const [line, setLine] = useState<number | null>(null);
+  const speaking = useSpeaking();
+  useStopOnUnmount();
+  useEffect(() => { if (!speaking) setLine(null); }, [speaking]);
   const [saved, setSaved] = useState<string | null>(null);
   const terms = items;
   const playAll = (from = 0) => {
@@ -62,7 +66,9 @@ export function TopicMedia({ videos, dialogue, items, topicTitle }: { videos: Vi
               <div className="font-semibold">Audio dialogue</div>
               <div className="text-xs text-muted">{videos.length ? "Extra practice" : "No licensed video for this topic yet, so here is an audio dialogue with subtitles instead."} Voices are your device&apos;s text-to-speech.</div>
             </div>
-            <button className="btn-speak" onClick={() => playAll(0)}>▶ Play dialogue</button>
+            <div className="flex gap-2">
+              {line === null ? <button className="btn-speak" onClick={() => playAll(0)}>▶ Play dialogue</button> : <StopAudioButton className="btn-ghost" onStop={() => setLine(null)} />}
+            </div>
           </div>
           <ol className="space-y-2" onMouseUp={saveSelection} onTouchEnd={saveSelection}>
             {dialogue.map((d, i) => (

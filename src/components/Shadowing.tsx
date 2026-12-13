@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { StopAudioButton, useStopOnUnmount } from "./StopAudio";
 import type { LearnItem } from "@/content/types";
 import { compareWords, listen, recognitionSupported, speak } from "@/lib/audio/speech";
 import { useStore } from "@/lib/data/store";
@@ -17,6 +18,9 @@ export function Shadowing({ items, title, mode }: { items: LearnItem[]; title: s
   const [err, setErr] = useState<string | null>(null);
   const [supported, setSupported] = useState(true);
   const [hits, setHits] = useState(0);
+  const stopRec = useRef<(() => void) | null>(null);
+  useStopOnUnmount();
+  useEffect(() => () => stopRec.current?.(), []);
   useEffect(() => setSupported(recognitionSupported()), []);
   if (!items.length) return null;
   if (i >= items.length)
@@ -37,7 +41,7 @@ export function Shadowing({ items, title, mode }: { items: LearnItem[]; title: s
     setErr(null);
     setHeard(null);
     setListening(true);
-    listen({
+    stopRec.current = listen({
       accent: state.settings.accent,
       onResult: (t) => setHeard(t),
       onError: (e) => setErr(e === "not-allowed" ? "Microphone permission was blocked." : e === "no-speech" ? "No speech heard. Try again closer to the microphone." : `Recognition error: ${e}`),
@@ -73,10 +77,11 @@ export function Shadowing({ items, title, mode }: { items: LearnItem[]; title: s
           target.split(/[,.;]/).filter((x) => x.trim()).map((chunk, k) => (
             <button key={k} className="chip" onClick={() => speak(chunk, { accent: state.settings.accent, rate: 0.85 })}>▶ {chunk.trim().split(" ").slice(0, 3).join(" ")}…</button>
           ))}
+        <StopAudioButton />
       </div>
       {supported ? (
-        <button className={listening ? "btn-ghost w-full border-red-300 text-red-600" : "btn-speak w-full"} onClick={record} disabled={listening}>
-          {listening ? "● Listening… speak now" : "🎙️ Repeat it aloud"}
+        <button className={listening ? "btn-ghost w-full border-red-300 text-red-600" : "btn-speak w-full"} onClick={listening ? () => stopRec.current?.() : record}>
+          {listening ? "⏹ Stop recording" : "🎙️ Repeat it aloud"}
         </button>
       ) : (
         <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Speech recognition isn't available in this browser (try Chrome, Edge or Safari). You can still listen and repeat aloud.</p>

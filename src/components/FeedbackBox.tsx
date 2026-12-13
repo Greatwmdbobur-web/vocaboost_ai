@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FeedbackCriterion, SentenceFeedback } from "@/lib/engine/feedback-rules";
 import { listen, recognitionSupported } from "@/lib/audio/speech";
 import { useStore } from "@/lib/data/store";
@@ -36,6 +36,8 @@ export function FeedbackBox({ mode, itemKeys, targetLabel, question, placeholder
   const [fb, setFb] = useState<SentenceFeedback | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [rec, setRec] = useState(false);
+  const stopRec = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopRec.current?.(), []);
 
   const submit = async () => {
     setBusy(true);
@@ -54,7 +56,7 @@ export function FeedbackBox({ mode, itemKeys, targetLabel, question, placeholder
   };
   const dictate = () => {
     setRec(true);
-    listen({ accent: state.settings.accent, continuous: true, onResult: (t) => setText((x) => (x ? `${x} ${t}` : t)), onError: (e) => setErr(e === "not-allowed" ? "Microphone permission was blocked." : `Recognition: ${e}`), onEnd: () => setRec(false) });
+    stopRec.current = listen({ accent: state.settings.accent, continuous: true, onResult: (t) => setText((x) => (x ? `${x} ${t}` : t)), onError: (e) => setErr(e === "not-allowed" ? "Microphone permission was blocked." : `Recognition: ${e}`), onEnd: () => setRec(false) });
   };
 
   return (
@@ -64,7 +66,7 @@ export function FeedbackBox({ mode, itemKeys, targetLabel, question, placeholder
       <div className="flex flex-wrap gap-2">
         <button className={mode === "say-it" ? "btn-speak" : "btn-primary"} onClick={submit} disabled={busy || !text.trim()}>{busy ? "Checking…" : "Get feedback"}</button>
         {mode === "say-it" && recognitionSupported() && (
-          <button className="btn-ghost" onClick={dictate} disabled={rec}>{rec ? "● Listening…" : "🎙️ Speak your answer"}</button>
+          <button className="btn-ghost" onClick={rec ? () => stopRec.current?.() : dictate}>{rec ? "⏹ Stop recording" : "🎙️ Speak your answer"}</button>
         )}
       </div>
       {err && <p className="text-sm text-red-600">{err}</p>}
