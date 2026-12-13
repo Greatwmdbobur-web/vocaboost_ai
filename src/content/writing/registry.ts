@@ -23,6 +23,7 @@ import { content as housing } from "./21-housing";
 import { content as arts } from "./22-arts";
 import { content as sports } from "./23-sports";
 import { content as population } from "./24-population";
+import { content as globalChallenges } from "./25-global-challenges";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
@@ -50,4 +51,5 @@ export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
   arts,
   sports,
   population,
+  "global-challenges": globalChallenges,
 };

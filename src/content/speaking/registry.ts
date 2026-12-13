@@ -23,6 +23,7 @@ import { content as transport } from "./21-transport";
 import { content as weather } from "./22-weather";
 import { content as childhood } from "./23-childhood";
 import { content as futurePlans } from "./24-future-plans";
+import { content as society } from "./25-society";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
@@ -50,4 +51,5 @@ export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
   weather,
   childhood,
   "future-plans": futurePlans,
+  society,
 };
