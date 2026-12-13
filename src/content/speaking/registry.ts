@@ -17,6 +17,8 @@ import { content as money } from "./15-money";
 import { content as entertainment } from "./16-entertainment";
 import { content as musicArt } from "./17-music-art";
 import { content as books } from "./18-books";
+import { content as environment } from "./19-environment";
+import { content as cities } from "./20-cities";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
@@ -38,4 +40,6 @@ export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
   entertainment,
   "music-art": musicArt,
   books,
+  environment,
+  cities,
 };
