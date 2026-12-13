@@ -19,6 +19,8 @@ import { content as familyRelationships } from "./17-family-relationships";
 import { content as mediaAdvertising } from "./18-media-advertising";
 import { content as consumerism } from "./19-consumerism";
 import { content as foodAgriculture } from "./20-food-agriculture";
+import { content as housing } from "./21-housing";
+import { content as arts } from "./22-arts";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
@@ -42,4 +44,6 @@ export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
   "media-advertising": mediaAdvertising,
   consumerism,
   "food-agriculture": foodAgriculture,
+  housing,
+  arts,
 };

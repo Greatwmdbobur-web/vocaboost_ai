@@ -19,6 +19,8 @@ import { content as musicArt } from "./17-music-art";
 import { content as books } from "./18-books";
 import { content as environment } from "./19-environment";
 import { content as cities } from "./20-cities";
+import { content as transport } from "./21-transport";
+import { content as weather } from "./22-weather";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
@@ -42,4 +44,6 @@ export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
   books,
   environment,
   cities,
+  transport,
+  weather,
 };
