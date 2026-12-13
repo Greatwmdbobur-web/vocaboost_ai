@@ -15,6 +15,8 @@ import { content as cultureTraditions } from "./13-culture-traditions";
 import { content as urbanisation } from "./14-urbanisation";
 import { content as transportInfrastructure } from "./15-transport-infrastructure";
 import { content as tourismTravel } from "./16-tourism-travel";
+import { content as familyRelationships } from "./17-family-relationships";
+import { content as mediaAdvertising } from "./18-media-advertising";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
@@ -34,4 +36,6 @@ export const WRITING_CONTENT: Record<string, WritingTopicContent> = {
   urbanisation,
   "transport-infrastructure": transportInfrastructure,
   "tourism-travel": tourismTravel,
+  "family-relationships": familyRelationships,
+  "media-advertising": mediaAdvertising,
 };
