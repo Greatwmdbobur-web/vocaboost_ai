@@ -11,6 +11,8 @@ import { content as travel } from "./09-travel";
 import { content as technology } from "./10-technology";
 import { content as socialMedia } from "./11-social-media";
 import { content as healthFitness } from "./12-health-fitness";
+import { content as sports } from "./13-sports";
+import { content as shopping } from "./14-shopping";
 
 /** Topic slug -> content. A topic appears here only once its items are written. */
 export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
@@ -26,4 +28,6 @@ export const SPEAKING_CONTENT: Record<string, SpeakingTopicContent> = {
   technology,
   "social-media": socialMedia,
   "health-fitness": healthFitness,
+  sports,
+  shopping,
 };
