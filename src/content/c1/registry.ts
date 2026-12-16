@@ -4,6 +4,12 @@ import { content as causeEffect } from "./02-cause-effect";
 import { content as changeDevelopment } from "./03-change-development";
 import { content as certaintyDoubt } from "./04-certainty-doubt";
 import { content as evaluationCriticism } from "./05-evaluation-criticism";
+import { content as emotionsAttitudes } from "./06-emotions-attitudes";
+import { content as characterPersonality } from "./07-character-personality";
+import { content as communicationDiscourse } from "./08-communication-discourse";
+import { content as conflictResolution } from "./09-conflict-resolution";
+import { content as powerInfluence } from "./10-power-influence";
+import { content as decisionsRisk } from "./11-decisions-risk";
 
 /** C1 topic content by slug. Topics without an entry show as "in preparation". */
 export const C1_CONTENT: Record<string, WritingTopicContent> = {
@@ -12,4 +18,10 @@ export const C1_CONTENT: Record<string, WritingTopicContent> = {
   "change-development": changeDevelopment,
   "certainty-doubt": certaintyDoubt,
   "evaluation-criticism": evaluationCriticism,
+  "emotions-attitudes": emotionsAttitudes,
+  "character-personality": characterPersonality,
+  "communication-discourse": communicationDiscourse,
+  "conflict-resolution": conflictResolution,
+  "power-influence": powerInfluence,
+  "decisions-risk": decisionsRisk,
 };
