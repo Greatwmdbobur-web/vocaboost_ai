@@ -14,6 +14,10 @@ import { content as successFailure } from "./12-success-failure";
 import { content as timeSequence } from "./13-time-sequence";
 import { content as quantityDegree } from "./14-quantity-degree";
 import { content as comparisonContrast } from "./15-comparison-contrast";
+import { content as problemsSolutions } from "./16-problems-solutions";
+import { content as ethicsMorality } from "./17-ethics-morality";
+import { content as knowledgeLearning } from "./18-knowledge-learning";
+import { content as thinkingPerception } from "./19-thinking-perception";
 
 /** C1 topic content by slug. Topics without an entry show as "in preparation". */
 export const C1_CONTENT: Record<string, WritingTopicContent> = {
@@ -32,4 +36,8 @@ export const C1_CONTENT: Record<string, WritingTopicContent> = {
   "time-sequence": timeSequence,
   "quantity-degree": quantityDegree,
   "comparison-contrast": comparisonContrast,
+  "problems-solutions": problemsSolutions,
+  "ethics-morality": ethicsMorality,
+  "knowledge-learning": knowledgeLearning,
+  "thinking-perception": thinkingPerception,
 };
