@@ -18,7 +18,7 @@ export function TopicGrid({ module, topics }: { module: Module; topics: (Writing
           <>
             <div className="flex items-center justify-between">
               <span className={`grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-white ${ACCENT_BG[module]}`}>{t.number}</span>
-              {ready ? <span className="chip">{t.status === "reviewed" ? "Reviewed" : "Draft"}</span> : <span className="chip">Coming soon</span>}
+              {!ready && <span className="chip">Coming soon</span>}
             </div>
             <div className="mt-2 font-semibold leading-snug">{t.title}</div>
             <div className="mt-1 text-xs text-muted">

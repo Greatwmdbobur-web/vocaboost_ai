@@ -8,7 +8,6 @@ import { Flashcards } from "./Flashcards";
 import { FeedbackBox } from "./FeedbackBox";
 import { Shadowing } from "./Shadowing";
 import { TopicMedia } from "./AudioDialogue";
-import { StatusBadge } from "./ui";
 import { useStore } from "@/lib/data/store";
 
 function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string }[]; value: T; onChange: (t: T) => void }) {
@@ -53,9 +52,7 @@ export function WritingTopicView({ slug }: { slug: string }) {
           <h1 className="text-2xl font-bold tracking-tight">{t.title}</h1>
           <p className="mt-1 text-sm text-muted">{learned}/{items.length} learned</p>
         </div>
-        <StatusBadge status={t.status === "reviewed" ? "reviewed" : "checked"} />
       </div>
-      {t.status !== "reviewed" && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">Draft content: written and automatically checked, waiting for review by a qualified English teacher. Report anything that looks wrong to your teacher.</p>}
       <div className="card mb-5 bg-brand-50/50 text-sm"><span className="label mr-1">Essay question</span>{t.essayPrompt}</div>
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "learn", label: "Words" }, { id: "cards", label: "Flashcards" }, { id: "practice", label: "Exercises" }, { id: "use", label: "Use It in Your Essay" }, { id: "media", label: "Listen" }]} />
       {tab === "learn" && <div className="space-y-2">{items.map((i) => <ItemCard key={i.key} item={i} />)}</div>}
@@ -100,9 +97,7 @@ export function C1TopicView({ slug }: { slug: string }) {
           <h1 className="text-2xl font-bold tracking-tight">{t.title}</h1>
           <p className="mt-1 text-sm text-muted">{learned}/{items.length} learned</p>
         </div>
-        <StatusBadge status={t.status === "reviewed" ? "reviewed" : "checked"} />
       </div>
-      {t.status !== "reviewed" && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">Draft content: written and automatically checked, waiting for review by a qualified English teacher. Report anything that looks wrong to your teacher.</p>}
       <div className="card mb-5 bg-c1-50 text-sm"><span className="label mr-1">Focus</span>{t.focus} <span className="label ml-2 mr-1">Task</span>{t.task}</div>
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "learn", label: "Words" }, { id: "cards", label: "Flashcards" }, { id: "practice", label: "Exercises" }, { id: "use", label: "Use It" }, { id: "media", label: "Listen" }]} />
       {tab === "learn" && <div className="space-y-2">{items.map((i) => <ItemCard key={i.key} item={i} />)}</div>}
@@ -150,9 +145,7 @@ export function SpeakingTopicView({ slug }: { slug: string }) {
           <h1 className="text-2xl font-bold tracking-tight">{t.title}</h1>
           <p className="mt-1 text-sm text-muted">{learned}/{all.length} learned · {phrases.length} phrases · {idioms.length} idioms</p>
         </div>
-        <StatusBadge status={t.status === "reviewed" ? "reviewed" : "checked"} />
       </div>
-      {t.status !== "reviewed" && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">Draft content: written and automatically checked, waiting for review by a qualified English teacher.</p>}
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "learn", label: "Phrases" }, { id: "idioms", label: "Idioms" }, { id: "media", label: "Dialogue" }, { id: "cards", label: "Flashcards" }, { id: "practice", label: "Exercises" }, { id: "repeat", label: "Listen & Repeat" }, { id: "say", label: "Say It Naturally" }]} />
       {tab === "learn" && <div className="space-y-2">{phrases.map((i) => <ItemCard key={i.key} item={i} />)}</div>}
       {tab === "idioms" && (

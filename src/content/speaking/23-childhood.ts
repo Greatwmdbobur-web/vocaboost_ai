@@ -13,7 +13,7 @@ export const content: SpeakingTopicContent = {
     s(t, "vaguely remember", "/ˌveɪɡli rɪˈmembə/", "B2", "neutral", "noaniq eslamoq", "To remember a little, not clearly.", "I vaguely remember moving house when I was four.", "To'rt yoshimda uy ko'chganimizni noaniq eslayman.", ["vaguely remember"], "🌫️"),
     s(t, "carefree", "/ˈkeəfriː/", "B2", "neutral", "tashvishsiz", "Having no worries.", "Childhood was such a carefree time.", "Bolalik juda tashvishsiz davr edi.", ["a carefree childhood"], "🎈"),
     s(t, "mischievous", "/ˈmɪstʃɪvəs/", "B2", "neutral", "sho'x", "Liking to play tricks and cause small trouble.", "I was a very mischievous child.", "Men juda sho'x bola edim.", ["a mischievous child"], "😜"),
-    s(t, "naughty", "/ˈnɔːti/", "B1", "informal", "tentak, gapga kirmaydigan", "Behaving badly (used about children).", "My little brother was naughty but very funny.", "Ukam tentak, lekin juda kulgili edi.", ["a naughty boy"], "😈"),
+    s(t, "naughty", "/ˈnɔːti/", "B1", "informal", "sho'x, gapga kirmaydigan", "Behaving badly (used about children).", "My little brother was naughty but very funny.", "Ukam gapga kirmas, lekin juda kulgili edi.", ["a naughty boy"], "😈"),
     s(t, "hide-and-seek", "/ˌhaɪd ən ˈsiːk/", "A2", "neutral", "berkinmachoq", "A game where one child looks for others who are hiding.", "We played hide-and-seek in the yard every evening.", "Har kecha hovlida berkinmachoq o'ynardik.", ["play hide-and-seek"], "🙈"),
     s(t, "make-believe", "/ˈmeɪk bɪˌliːv/", "B2", "neutral", "xayoliy o'yin", "Imagining that something is real, as a game.", "My sister and I loved make-believe games about pirates.", "Opam bilan qaroqchilar haqidagi xayoliy o'yinlarni yaxshi ko'rardik.", ["play make-believe"], "🏴‍☠️"),
     s(t, "bring back memories", "/brɪŋ ˌbæk ˈmeməriz/", "B1", "neutral", "xotiralarni uyg'otmoq", "To make you remember the past.", "The smell of fresh bread can bring back memories of my grandmother.", "Yangi non hidi buvim haqidagi xotiralarni uyg'otishi mumkin.", ["bring back memories of"], "🍞"),
@@ -37,7 +37,7 @@ export const content: SpeakingTopicContent = {
     idiom(t, "child's play", "bolalar o'yinchog'i (juda oson)", "Something very easy.", "Compared to university, school exams were child's play.", "Saying something is easy.", "informal"),
     idiom(t, "since I was knee-high to a grasshopper", "juda kichkinaligimdan beri", "Since you were very small (humorous).", "I've loved football since I was knee-high to a grasshopper.", "Joking about early childhood.", "informal", "Humorous and old-fashioned; use for fun."),
     idiom(t, "grow out of", "ulg'ayib tashlab yubormoq", "To stop doing something as you get older.", "I was scared of the dark, but I grew out of it.", "Talking about childhood habits ending.", "neutral"),
-    idiom(t, "the apple of my eye", "ko'zimning oqu qorasi", "Someone you love very much.", "My grandson is the apple of my eye, my grandmother used to say.", "Talking about a loved person.", "neutral"),
+    idiom(t, "the apple of my eye", "ko'zimning oq-u qorasi", "Someone you love very much.", "My grandson is the apple of my eye, my grandmother used to say.", "Talking about a loved person.", "neutral"),
   ],
   dialogue: [
     { speaker: "A", line: "Where did you grow up?" },
