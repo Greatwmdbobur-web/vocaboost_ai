@@ -31,7 +31,7 @@ export function ItemCard({ item, open = false }: { item: LearnItem; open?: boole
           <SaveButton item={item} />
           {item.pos && <span className="chip">{item.pos}</span>}
         </div>
-        <p><span className="label mr-1">{item.module === "writing" ? "Definition" : "Explanation"}</span>{item.meaning}</p>
+        <p><span className="label mr-1">{item.module === "speaking" ? "Explanation" : "Definition"}</span>{item.meaning}</p>
         <div className="rounded-xl bg-neutral-50 p-3">
           <div className="flex items-start justify-between gap-2">
             <p className="italic">{item.example}</p>

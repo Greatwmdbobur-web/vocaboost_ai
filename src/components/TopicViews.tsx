@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { getSpeakingTopic, getWritingTopic, speakingLearnItems, videosForTopic, writingLearnItems } from "@/content";
+import { c1LearnItems, getC1Topic, getSpeakingTopic, getWritingTopic, speakingLearnItems, videosForTopic, writingLearnItems } from "@/content";
 import { SPEAKING_EXERCISES, WRITING_EXERCISES } from "@/lib/engine/questions";
 import { ItemCard } from "./ItemCard";
 import { Flashcards } from "./Flashcards";
@@ -78,6 +78,53 @@ export function WritingTopicView({ slug }: { slug: string }) {
       )}
       {tab === "media" && (
         <TopicMedia videos={videosForTopic("writing", slug)} items={items} topicTitle={t.title} dialogue={items.map((i, k) => ({ speaker: k % 2 ? "B" : "A", line: i.example }))} />
+      )}
+    </div>
+  );
+}
+
+export function C1TopicView({ slug }: { slug: string }) {
+  const t = getC1Topic(slug)!;
+  const items = useMemo(() => c1LearnItems(t), [t]);
+  const [tab, setTab] = useState<"learn" | "cards" | "practice" | "use" | "media">("learn");
+  const [target, setTarget] = useState(items[0].key);
+  const targetItem = items.find((i) => i.key === target)!;
+  const { state } = useStore();
+  const learned = items.filter((i) => (state.cards[i.key]?.correct ?? 0) > 0).length;
+  return (
+    <div>
+      <Link href="/c1" className="text-sm text-muted hover:text-brand">← C1 topics</Link>
+      <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="label text-c1">C1 topic {t.number}</div>
+          <h1 className="text-2xl font-bold tracking-tight">{t.title}</h1>
+          <p className="mt-1 text-sm text-muted">{learned}/{items.length} learned</p>
+        </div>
+        <StatusBadge status={t.status === "reviewed" ? "reviewed" : "checked"} />
+      </div>
+      {t.status !== "reviewed" && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">Draft content: written and automatically checked, waiting for review by a qualified English teacher. Report anything that looks wrong to your teacher.</p>}
+      <div className="card mb-5 bg-c1-50 text-sm"><span className="label mr-1">Focus</span>{t.focus} <span className="label ml-2 mr-1">Task</span>{t.task}</div>
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: "learn", label: "Words" }, { id: "cards", label: "Flashcards" }, { id: "practice", label: "Exercises" }, { id: "use", label: "Use It" }, { id: "media", label: "Listen" }]} />
+      {tab === "learn" && <div className="space-y-2">{items.map((i) => <ItemCard key={i.key} item={i} />)}</div>}
+      {tab === "cards" && <Flashcards items={items} title={t.title} />}
+      {tab === "practice" && (
+        <ExerciseLinks base={`/c1/${slug}`} accent="text-c1" list={[{ slug: "flashcards-quiz", name: "Mixed topic quiz", about: "All question types for this topic." }, ...WRITING_EXERCISES]} />
+      )}
+      {tab === "use" && (
+        <div className="card space-y-4">
+          <div>
+            <div className="font-semibold">Use It</div>
+            <p className="text-sm text-muted">Write one sentence for the task above using the target word. Feedback covers grammar, meaning, collocation, register and naturalness. Clear and accurate beats complicated.</p>
+          </div>
+          <select className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
+            {items.map((i) => <option key={i.key} value={i.key}>{i.term}</option>)}
+          </select>
+          <p className="text-sm"><span className="font-semibold">{targetItem.term}</span>: {targetItem.meaning} <span className="text-muted">Collocations: {targetItem.collocations.join(", ")}</span></p>
+          <FeedbackBox key={target} mode="use-it" itemKeys={[target]} targetLabel={targetItem.term} placeholder={`Write a sentence using "${targetItem.term}"…`} />
+        </div>
+      )}
+      {tab === "media" && (
+        <TopicMedia videos={videosForTopic("c1", slug)} items={items} topicTitle={t.title} dialogue={items.map((i, k) => ({ speaker: k % 2 ? "B" : "A", line: i.example }))} />
       )}
     </div>
   );

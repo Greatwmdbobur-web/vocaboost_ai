@@ -3,8 +3,8 @@
  * and the app always use the same reviewed text.  Run: npm run seed:sql
  */
 import { writeFileSync } from "node:fs";
-import { speakingTopics, writingTopics } from "../src/content/index";
-import { checkSpeakingTopic, checkWritingTopic } from "../src/content/checks";
+import { c1Topics, speakingTopics, writingTopics } from "../src/content/index";
+import { checkC1Topic, checkSpeakingTopic, checkWritingTopic, writingSpeakingTerms } from "../src/content/checks";
 import { ACHIEVEMENTS, MISSION_POOL } from "../src/lib/engine/gamification";
 
 const q = (v: unknown): string => {
@@ -37,8 +37,19 @@ for (const t of speakingTopics) {
   }
   t.dialogue.forEach((l) => out.push(`insert into public.vocabulary_examples (item_kind, item_id, sentence, is_dialogue) select 'speaking', ${q(`${t.slug}-dialogue`)}, ${q(`${l.speaker}: ${l.line}`)}, true where not exists (select 1 from public.vocabulary_examples where item_id = ${q(`${t.slug}-dialogue`)} and sentence = ${q(`${l.speaker}: ${l.line}`)});`));
 }
+const external = writingSpeakingTerms(writingTopics, speakingTopics);
+for (const t of c1Topics) {
+  const ok = t.items.length && checkC1Topic(t, c1Topics, external).ok;
+  const status = t.status === "reviewed" && ok ? "reviewed" : ok ? "checked" : "draft";
+  out.push(`insert into public.c1_topics (slug, number, title, focus, task, review_status, reviewed_by) values (${q(t.slug)}, ${t.number}, ${q(t.title)}, ${q(t.focus)}, ${q(t.task)}, ${q(status)}, ${q(t.reviewedBy ?? null)}) on conflict (slug) do update set title = excluded.title, focus = excluded.focus, task = excluded.task, review_status = excluded.review_status, reviewed_by = excluded.reviewed_by;`);
+  for (const i of t.items) {
+    out.push(`insert into public.c1_vocabulary (id, topic_slug, term, part_of_speech, ipa, uz, definition, example, example_uz, synonyms, usage_note, cefr, visual) values (${[i.id, t.slug, i.term, i.pos, i.ipa, i.uz, i.definition, i.example, i.exampleUz].map(q).join(", ")}, ${q(i.synonyms)}, ${q(i.usageNote)}, ${q(i.cefr)}, ${q(i.visual ?? null)}) on conflict (id) do update set term = excluded.term, ipa = excluded.ipa, uz = excluded.uz, definition = excluded.definition, example = excluded.example, example_uz = excluded.example_uz, synonyms = excluded.synonyms, usage_note = excluded.usage_note, cefr = excluded.cefr, visual = excluded.visual;`);
+    out.push(`insert into public.vocabulary_examples (item_kind, item_id, sentence, translation_uz) select 'c1', ${q(i.id)}, ${q(i.example)}, ${q(i.exampleUz)} where not exists (select 1 from public.vocabulary_examples where item_kind = 'c1' and item_id = ${q(i.id)});`);
+    for (const c of i.collocations) out.push(`insert into public.vocabulary_collocations (item_kind, item_id, collocation) values ('c1', ${q(i.id)}, ${q(c)}) on conflict do nothing;`);
+  }
+}
 for (const a of ACHIEVEMENTS) out.push(`insert into public.achievements (slug, name, description) values (${q(a.slug)}, ${q(a.name)}, ${q(a.description)}) on conflict (slug) do update set name = excluded.name, description = excluded.description;`);
 for (const m of MISSION_POOL) out.push(`insert into public.daily_missions (slug, description, metric, target, xp) values (${q(m.slug)}, ${q(m.text)}, ${q(m.metric)}, ${m.target}, ${m.xp}) on conflict (slug) do update set description = excluded.description, target = excluded.target, xp = excluded.xp;`);
 out.push("commit;");
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), out.join("\n") + "\n");
-console.log(`seed.sql: ${writingTopics.reduce((a, t) => a + t.items.length, 0)} writing items, ${speakingTopics.reduce((a, t) => a + t.items.length, 0)} speaking items, ${speakingTopics.reduce((a, t) => a + t.idioms.length, 0)} idioms`);
+console.log(`seed.sql: ${writingTopics.reduce((a, t) => a + t.items.length, 0)} writing items, ${speakingTopics.reduce((a, t) => a + t.items.length, 0)} speaking items, ${speakingTopics.reduce((a, t) => a + t.idioms.length, 0)} idioms, ${c1Topics.reduce((a, t) => a + t.items.length, 0)} C1 items`);

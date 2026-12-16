@@ -1,7 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import { getLearnItem } from "@/content";
-import type { LearnItem } from "@/content/types";
+import { moduleOfKey, type LearnItem, type Module } from "@/content/types";
+
+const NAME: Record<Module, string> = { writing: "Writing", speaking: "Speaking", c1: "C1 Vocabulary" };
+const ICON: Record<Module, string> = { writing: "🖋️", speaking: "🎙️", c1: "🚀" };
 import { useStore } from "@/lib/data/store";
 import { prioritise, isDifficult } from "@/lib/engine/srs";
 import { moduleStats } from "@/lib/engine/state";
@@ -13,10 +16,10 @@ import { PageHeader } from "@/components/ui";
 
 export default function RevisionPage() {
   const { state, ready } = useStore();
-  const [mode, setMode] = useState<null | { module: "writing" | "speaking"; style: "recall" | "quiz" }>(null);
+  const [mode, setMode] = useState<null | { module: Module; style: "recall" | "quiz" }>(null);
   const now = useMemo(() => new Date(), [mode]); // eslint-disable-line react-hooks/exhaustive-deps
-  const queue = (module: "writing" | "speaking") =>
-    prioritise(Object.values(state.cards).filter((c) => c.reps + c.lapses > 0 && (module === "writing" ? c.key.startsWith("writing:") : !c.key.startsWith("writing:"))), now)
+  const queue = (module: Module) =>
+    prioritise(Object.values(state.cards).filter((c) => c.reps + c.lapses > 0 && moduleOfKey(c.key) === module), now)
       .map((c) => getLearnItem(c.key))
       .filter(Boolean) as LearnItem[];
   if (!ready) return null;
@@ -28,9 +31,9 @@ export default function RevisionPage() {
       <div className="mx-auto max-w-2xl">
         <button className="mb-3 text-sm text-muted hover:text-brand" onClick={() => setMode(null)}>← Revision</button>
         {mode.style === "recall" ? (
-          <Flashcards items={items} title={`${mode.module} revision`} onDone={() => setMode(null)} />
+          <Flashcards items={items} title={`${NAME[mode.module]} revision`} onDone={() => setMode(null)} />
         ) : (
-          <QuestionRunner questions={buildQuiz(["term-from-definition", "gap-fill-choice", "spelling"], items, pool, "medium", items.length, Math.random)} title={`${mode.module === "writing" ? "Writing" : "Speaking"} revision quiz`} module={mode.module} />
+          <QuestionRunner questions={buildQuiz(["term-from-definition", "gap-fill-choice", "spelling"], items, pool, "medium", items.length, Math.random)} title={`${NAME[mode.module]} revision quiz`} module={mode.module} />
         )}
       </div>
     );
@@ -38,16 +41,16 @@ export default function RevisionPage() {
 
   return (
     <div>
-      <PageHeader title="Smart Revision" subtitle="Spaced repetition brings items back just before you're likely to forget them. Difficult items come first. Writing and Speaking are tracked separately." />
-      <div className="grid gap-4 md:grid-cols-2">
-        {(["writing", "speaking"] as const).map((m) => {
+      <PageHeader title="Smart Revision" subtitle="Spaced repetition brings items back just before you're likely to forget them. Difficult items come first. Writing, Speaking and C1 Vocabulary are tracked separately." />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {(["writing", "speaking", "c1"] as const).map((m) => {
           const q = queue(m);
           const st = moduleStats(state, m);
-          const hard = Object.values(state.cards).filter((c) => (m === "writing" ? c.key.startsWith("writing:") : !c.key.startsWith("writing:")) && isDifficult(c));
+          const hard = Object.values(state.cards).filter((c) => moduleOfKey(c.key) === m && isDifficult(c));
           return (
             <div key={m} className="card space-y-3">
               <div className="flex items-center justify-between">
-                <div className="text-lg font-bold">{m === "writing" ? "🖋️ Writing" : "🎙️ Speaking"}</div>
+                <div className="text-lg font-bold">{ICON[m]} {NAME[m]}</div>
                 <span className="chip">{q.length} due</span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center text-sm">

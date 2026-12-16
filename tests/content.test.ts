@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkSpeakingTopic, checkWritingTopic, speakingTopics, writingTopics } from "@/content";
+import { c1Topics, checkC1Topic, checkSpeakingTopic, checkWritingTopic, speakingTopics, writingSpeakingTerms, writingTopics } from "@/content";
 
 describe("content structure", () => {
   it("has exactly 25 Writing and 25 Speaking topics", () => {
@@ -8,6 +8,18 @@ describe("content structure", () => {
     expect(new Set(writingTopics.map((t) => t.slug)).size).toBe(25);
     expect(new Set(speakingTopics.map((t) => t.slug)).size).toBe(25);
   });
+
+  it("has exactly 25 C1 topics", () => {
+    expect(c1Topics).toHaveLength(25);
+    expect(new Set(c1Topics.map((t) => t.slug)).size).toBe(25);
+  });
+
+  const external = writingSpeakingTerms(writingTopics, speakingTopics);
+  for (const t of c1Topics.filter((t) => t.items.length)) {
+    it(`C1 topic ${t.number} (${t.title}) passes all checks`, () => {
+      expect(checkC1Topic(t, c1Topics, external).errors).toEqual([]);
+    });
+  }
 
   for (const t of writingTopics.filter((t) => t.items.length)) {
     it(`Writing topic ${t.number} (${t.title}) passes all checks`, () => {
@@ -21,7 +33,7 @@ describe("content structure", () => {
   }
 
   it("never marks content reviewed without a named reviewer", () => {
-    for (const t of [...writingTopics, ...speakingTopics]) {
+    for (const t of [...writingTopics, ...speakingTopics, ...c1Topics]) {
       if (t.status === "reviewed") expect(t.reviewedBy).toBeTruthy();
     }
   });

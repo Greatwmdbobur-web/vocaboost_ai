@@ -66,7 +66,7 @@ export class SupabaseRepository implements Repository {
           { key: r.item_key as string, ease: Number(r.ease), intervalDays: Number(r.interval_days), reps: Number(r.reps), lapses: Number(r.lapses), correct: Number(r.correct), wrong: Number(r.wrong), due: String(r.due_at), lastSeen: String(r.last_seen_at), status: r.status as "new" },
         ]),
       ),
-      days: Object.fromEntries(((days.data ?? []) as Row[]).map((r) => [String(r.day), { xp: Number(r.xp), writing: Number(r.writing_answers), speaking: Number(r.speaking_answers), sessions: Number(r.sessions) }])),
+      days: Object.fromEntries(((days.data ?? []) as Row[]).map((r) => [String(r.day), { xp: Number(r.xp), writing: Number(r.writing_answers), speaking: Number(r.speaking_answers), c1: Number(r.c1_answers ?? 0), sessions: Number(r.sessions) }])),
       notebook: ((notebook.data ?? []) as Row[]).map((r) => ({ id: String(r.id), itemKey: (r.item_key as string) ?? undefined, term: String(r.term), module: r.module as "writing", kind: r.kind as "writing", meaning: (r.meaning as string) ?? undefined, note: String(r.note), difficult: Boolean(r.difficult), lists: (r.lists as string[]) ?? [], savedAt: String(r.saved_at) })),
       achievements: Object.fromEntries(((ach.data ?? []) as Row[]).map((r) => [String(r.achievement_slug), String(r.earned_at)])),
       activity: ((sessions.data ?? []) as Row[]).map((r) => ({ at: String(r.completed_at), module: r.module as "writing", title: String(r.activity), correct: Number(r.correct), total: Number(r.total), xp: Number(r.xp) })),
@@ -104,7 +104,7 @@ export class SupabaseRepository implements Repository {
       ops.push(sb.from("student_progress").upsert(changedCards.map((c) => ({ student_id: uid, item_key: c.key, ease: c.ease, interval_days: c.intervalDays, reps: c.reps, lapses: c.lapses, correct: c.correct, wrong: c.wrong, due_at: c.due, last_seen_at: c.lastSeen, status: c.status }))));
     const changedDays = Object.entries(s.days).filter(([k, v]) => prev?.days[k] !== v);
     if (changedDays.length)
-      ops.push(sb.from("student_daily_stats").upsert(changedDays.map(([day, v]) => ({ student_id: uid, day, xp: v.xp, writing_answers: v.writing, speaking_answers: v.speaking, sessions: v.sessions }))));
+      ops.push(sb.from("student_daily_stats").upsert(changedDays.map(([day, v]) => ({ student_id: uid, day, xp: v.xp, writing_answers: v.writing, speaking_answers: v.speaking, c1_answers: v.c1 ?? 0, sessions: v.sessions }))));
     const prevAct = new Set(prev?.activity.map((a) => a.at));
     const newAct = s.activity.filter((a) => !prevAct.has(a.at));
     if (prev && newAct.length)

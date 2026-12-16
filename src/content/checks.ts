@@ -1,4 +1,4 @@
-import type { SpeakingTopic, WritingTopic } from "./types";
+import type { C1Topic, Module, SpeakingTopic, WritingTopic } from "./types";
 import { CEFR_LEVELS } from "./types";
 
 export interface CheckResult {
@@ -35,6 +35,32 @@ export function checkWritingTopic(t: WritingTopic, others: WritingTopic[] = []):
   return { ok: errors.length === 0, errors };
 }
 
+/**
+ * C1 topics follow the Writing item format, must be C1 level, and must not repeat
+ * any term from other C1 topics or from the Writing and Speaking modules (`external`).
+ */
+export function checkC1Topic(t: C1Topic, others: C1Topic[] = [], external: Map<string, string> = new Map()): CheckResult {
+  const base = checkWritingTopic({ ...t, essayPrompt: t.task }, others.map((o) => ({ ...o, essayPrompt: o.task })));
+  const errors = [...base.errors];
+  for (const i of t.items) {
+    if (i.cefr !== "C1") errors.push(`${i.term}: C1 topics need CEFR C1 (got ${i.cefr})`);
+    const where = external.get(norm(i.term));
+    if (where) errors.push(`"${i.term}" already in ${where}`);
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+/** Every Writing and Speaking term (and idiom), mapped to where it appears. */
+export function writingSpeakingTerms(writing: WritingTopic[], speaking: SpeakingTopic[]): Map<string, string> {
+  const m = new Map<string, string>();
+  writing.forEach((t) => t.items.forEach((i) => m.set(norm(i.term), `Writing: ${t.title}`)));
+  speaking.forEach((t) => {
+    t.items.forEach((i) => m.set(norm(i.term), `Speaking: ${t.title}`));
+    t.idioms.forEach((i) => m.set(norm(i.idiom), `Speaking: ${t.title}`));
+  });
+  return m;
+}
+
 export function checkSpeakingTopic(t: SpeakingTopic, others: SpeakingTopic[] = []): CheckResult {
   const errors: string[] = [];
   if (t.items.length !== 25) errors.push(`${t.items.length} items (needs exactly 25)`);
@@ -68,7 +94,7 @@ export function checkSpeakingTopic(t: SpeakingTopic, others: SpeakingTopic[] = [
 }
 
 export interface TrackerRow {
-  module: "writing" | "speaking";
+  module: Module;
   number: number;
   slug: string;
   title: string;
@@ -84,7 +110,8 @@ export interface TrackerRow {
 export function contentTracker(
   writing: WritingTopic[],
   speaking: SpeakingTopic[],
-  videoCount: (module: "writing" | "speaking", slug: string) => number,
+  videoCount: (module: Module, slug: string) => number,
+  c1: C1Topic[] = [],
 ): TrackerRow[] {
   const rows: TrackerRow[] = [];
   for (const t of writing) {
@@ -106,6 +133,19 @@ export function contentTracker(
       items: t.items.length, idioms: t.idioms.length,
       audio: t.items.length ? "synthetic" : "none",
       videos: videoCount("speaking", t.slug),
+      quizzesReady: t.items.length >= 4,
+      checks,
+      status: t.items.length === 0 ? "not started" : t.status === "reviewed" && checks.ok ? "reviewed" : checks.ok ? "checked" : "draft",
+    });
+  }
+  const external = writingSpeakingTerms(writing, speaking);
+  for (const t of c1) {
+    const checks = checkC1Topic(t, c1, external);
+    rows.push({
+      module: "c1", number: t.number, slug: t.slug, title: t.title,
+      items: t.items.length, idioms: null,
+      audio: t.items.length ? "synthetic" : "none",
+      videos: videoCount("c1", t.slug),
       quizzesReady: t.items.length >= 4,
       checks,
       status: t.items.length === 0 ? "not started" : t.status === "reviewed" && checks.ok ? "reviewed" : checks.ok ? "checked" : "draft",

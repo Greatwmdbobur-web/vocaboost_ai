@@ -14,6 +14,7 @@ export default function ProgressPage() {
   const lvl = levelFor(state.xp);
   const w = moduleStats(state, "writing");
   const s = moduleStats(state, "speaking");
+  const c1 = moduleStats(state, "c1");
   const [board, setBoard] = useState<{ display_name: string; xp: number }[] | null>(null);
   useEffect(() => {
     if (mode !== "supabase" || !state.settings.leaderboardOptIn) return;
@@ -35,7 +36,7 @@ export default function ProgressPage() {
         <div className="mt-1 flex justify-between text-[11px] text-muted"><span>4 weeks ago</span><span>Today</span></div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        {[{ n: "Writing", st: w, c: "bg-write" }, { n: "Speaking", st: s, c: "bg-speak" }].map(({ n, st, c }) => (
+        {[{ n: "Writing", st: w, c: "bg-write" }, { n: "Speaking", st: s, c: "bg-speak" }, { n: "C1 Vocabulary", st: c1, c: "bg-c1" }].map(({ n, st, c }) => (
           <div key={n} className="card">
             <div className="font-semibold">{n}</div>
             <div className="mt-2 grid grid-cols-4 gap-2 text-center text-sm">

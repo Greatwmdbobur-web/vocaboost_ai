@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { getSpeakingTopic, getWritingTopic, speakingLearnItems, writingLearnItems } from "@/content";
+import { c1LearnItems, getC1Topic, getSpeakingTopic, getWritingTopic, speakingLearnItems, writingLearnItems } from "@/content";
 import { BLANK, buildQuiz, SPEAKING_EXERCISES, WRITING_EXERCISES, type Difficulty, type Question, type QType } from "@/lib/engine/questions";
 import { shuffle } from "@/lib/engine/random";
 import { QuestionRunner } from "./QuestionRunner";
 import { MatchBoard } from "./MatchBoard";
-import type { LearnItem } from "@/content/types";
+import type { LearnItem, Module } from "@/content/types";
 
 const ALL_WRITING: QType[] = ["term-from-definition", "gap-fill-choice", "collocation", "synonym", "context-uz", "error-correction", "usage", "spelling"];
 const ALL_SPEAKING: QType[] = ["term-from-definition", "gap-fill-choice", "phrase-completion", "listening", "context-uz", "idiom-meaning", "register"];
@@ -24,14 +24,19 @@ function dialogueQuestions(lines: { line: string }[], items: LearnItem[]): Quest
   return out;
 }
 
-export function ExerciseView({ module, slug, exercise }: { module: "writing" | "speaking"; slug: string; exercise: string }) {
-  const topic = module === "writing" ? getWritingTopic(slug) : getSpeakingTopic(slug);
-  const items = useMemo(() => (module === "writing" ? writingLearnItems(getWritingTopic(slug)!) : speakingLearnItems(getSpeakingTopic(slug)!)), [module, slug]);
+export function ExerciseView({ module, slug, exercise }: { module: Module; slug: string; exercise: string }) {
+  const topic = module === "writing" ? getWritingTopic(slug) : module === "c1" ? getC1Topic(slug) : getSpeakingTopic(slug);
+  const items = useMemo(() => {
+    if (module === "writing") { const t = getWritingTopic(slug); return t ? writingLearnItems(t) : []; }
+    if (module === "c1") { const t = getC1Topic(slug); return t ? c1LearnItems(t) : []; }
+    const t = getSpeakingTopic(slug);
+    return t ? speakingLearnItems(t) : [];
+  }, [module, slug]);
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [timed, setTimed] = useState(false);
   const [round, setRound] = useState(0);
   const [started, setStarted] = useState(false);
-  const list = module === "writing" ? WRITING_EXERCISES : SPEAKING_EXERCISES;
+  const list = module === "speaking" ? SPEAKING_EXERCISES : WRITING_EXERCISES;
   const def = list.find((e) => e.slug === exercise);
   const special: Record<string, string> = { "flashcards-quiz": "Mixed topic quiz", dialogue: "Dialogue completion", "idiom-matching": "Idiom matching" };
   const name = def?.name ?? special[exercise] ?? "Exercise";
@@ -39,7 +44,7 @@ export function ExerciseView({ module, slug, exercise }: { module: "writing" | "
   const questions = useMemo(() => {
     if (!topic) return [];
     if (exercise === "dialogue" && "dialogue" in topic) return dialogueQuestions(topic.dialogue, items);
-    const types = def?.types ?? (module === "writing" ? ALL_WRITING : ALL_SPEAKING);
+    const types = def?.types ?? (module === "speaking" ? ALL_SPEAKING : ALL_WRITING);
     const count = difficulty === "easy" ? 8 : difficulty === "medium" ? 10 : 12;
     return buildQuiz(types, items, items, difficulty, count, Math.random);
     // eslint-disable-next-line react-hooks/exhaustive-deps

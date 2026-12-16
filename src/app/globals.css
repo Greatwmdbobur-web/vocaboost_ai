@@ -14,6 +14,8 @@
   --color-brand-200: #b8cdff;
   --color-write: #0057ff;
   --color-speak: #191919;
+  --color-c1: #6e3bff;
+  --color-c1-50: #f2edff;
   --color-good: #12a150;
   --color-bad: #e5322d;
   --color-warn: #d97706;
@@ -25,6 +27,7 @@ body { @apply bg-canvas text-ink antialiased; }
 @utility card { @apply rounded-2xl border border-line bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.05)]; }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none; }
 @utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn-c1 { @apply btn bg-c1 text-white hover:bg-[#5a2be0]; }
 @utility btn-speak { @apply btn bg-speak text-white hover:bg-black; }
 @utility btn-ghost { @apply btn border border-line bg-white text-ink hover:bg-canvas; }
 @utility chip { @apply inline-flex items-center rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-medium text-muted; }

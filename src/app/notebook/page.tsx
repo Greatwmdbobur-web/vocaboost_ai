@@ -20,7 +20,7 @@ function toCsv(rows: NotebookEntry[]) {
 
 export default function NotebookPage() {
   const { state, update } = useStore();
-  const [collection, setCollection] = useState<"all" | "writing" | "speaking" | "custom">("all");
+  const [collection, setCollection] = useState<"all" | "writing" | "speaking" | "c1" | "custom">("all");
   const [q, setQ] = useState("");
   const [cefr, setCefr] = useState("all");
   const [list, setList] = useState("all");
@@ -63,14 +63,14 @@ export default function NotebookPage() {
 
   return (
     <div>
-      <PageHeader title="My Vocabulary Notebook" subtitle="Everything you've saved, organised into Writing and Speaking collections automatically.">
+      <PageHeader title="My Vocabulary Notebook" subtitle="Everything you've saved, organised into Writing, Speaking and C1 collections automatically.">
         <div className="flex gap-2">
           <button className="btn-ghost" onClick={exportCsv} disabled={!rows.length}>Export CSV</button>
           <button className="btn-primary" onClick={() => setReview(true)} disabled={!reviewItems.length}>Review saved</button>
         </div>
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-2">
-        {(["all", "writing", "speaking", "custom"] as const).map((c) => (
+        {(["all", "writing", "speaking", "c1", "custom"] as const).map((c) => (
           <button key={c} onClick={() => setCollection(c)} className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize ${collection === c ? "bg-ink text-white" : "bg-white ring-1 ring-line"}`}>
             {c === "all" ? `All (${state.notebook.length})` : `${c} (${state.notebook.filter((n) => n.module === c).length})`}
           </button>

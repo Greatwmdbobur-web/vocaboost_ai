@@ -10,6 +10,7 @@ const NAV = [
   { href: "/", label: "Home", icon: "🏠" },
   { href: "/writing", label: "Writing", icon: "🖋️" },
   { href: "/speaking", label: "Speaking", icon: "🎙️" },
+  { href: "/c1", label: "C1 Vocabulary", icon: "🚀" },
   { href: "/quiz", label: "Quizzes", icon: "🎯" },
   { href: "/revision", label: "Revision", icon: "🔁" },
   { href: "/notebook", label: "Notebook", icon: "📒" },
@@ -21,7 +22,7 @@ const MORE = [
   { href: "/content", label: "Content tracker", icon: "📊" },
   { href: "/settings", label: "Settings", icon: "⚙️" },
 ];
-const MOBILE = ["/", "/writing", "/speaking", "/revision", "/coach"];
+const MOBILE = ["/", "/writing", "/speaking", "/c1", "/revision", "/coach"];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -69,11 +70,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="mx-auto max-w-5xl px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {NAV.filter((n) => MOBILE.includes(n.href)).map((n) => (
           <Link key={n.href} href={n.href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${active(n.href) ? "text-brand" : "text-neutral-500"}`}>
             <span className="text-lg" aria-hidden>{n.icon}</span>
-            {n.label}
+            {n.href === "/c1" ? "C1" : n.label}
           </Link>
         ))}
       </nav>

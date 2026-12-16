@@ -2,8 +2,10 @@ import { WRITING_TOPIC_META } from "./writing/meta";
 import { SPEAKING_TOPIC_META } from "./speaking/meta";
 import { WRITING_CONTENT } from "./writing/registry";
 import { SPEAKING_CONTENT } from "./speaking/registry";
+import { C1_TOPIC_META } from "./c1/meta";
+import { C1_CONTENT } from "./c1/registry";
 import { VIDEO_RESOURCES } from "./videos";
-import type { LearnItem, SpeakingTopic, WritingTopic } from "./types";
+import type { C1Topic, LearnItem, Module, SpeakingTopic, WritingTopic } from "./types";
 
 export const ITEMS_PER_TOPIC = 25;
 export const MIN_IDIOMS_PER_TOPIC = 5;
@@ -38,17 +40,54 @@ export const speakingTopics: SpeakingTopic[] = SPEAKING_TOPIC_META.map((m) => {
   };
 });
 
+export const c1Topics: C1Topic[] = C1_TOPIC_META.map((m) => {
+  const c = C1_CONTENT[m.slug];
+  return {
+    number: m.number,
+    slug: m.slug,
+    title: m.title,
+    focus: m.focus,
+    task: m.task,
+    status: c?.status ?? "draft",
+    reviewedBy: c?.reviewedBy,
+    items: c?.items ?? [],
+  };
+});
+
 export const getWritingTopic = (slug: string) => writingTopics.find((t) => t.slug === slug);
 export const getSpeakingTopic = (slug: string) => speakingTopics.find((t) => t.slug === slug);
+export const getC1Topic = (slug: string) => c1Topics.find((t) => t.slug === slug);
 
 /** True when a topic has its content written (it may still be awaiting review). */
-export const hasContent = (t: WritingTopic | SpeakingTopic) => t.items.length > 0;
+export const hasContent = (t: WritingTopic | SpeakingTopic | C1Topic) => t.items.length > 0;
 
 export function writingLearnItems(t: WritingTopic): LearnItem[] {
   return t.items.map((i) => ({
     key: `writing:${i.id}`,
     kind: "writing",
     module: "writing",
+    topicSlug: t.slug,
+    topicTitle: t.title,
+    term: i.term,
+    ipa: i.ipa,
+    uz: i.uz,
+    meaning: i.definition,
+    example: i.example,
+    exampleUz: i.exampleUz,
+    collocations: i.collocations,
+    synonyms: i.synonyms,
+    note: i.usageNote,
+    cefr: i.cefr,
+    pos: i.pos,
+    visual: i.visual,
+  }));
+}
+
+export function c1LearnItems(t: C1Topic): LearnItem[] {
+  return t.items.map((i) => ({
+    key: `c1:${i.id}`,
+    kind: "c1",
+    module: "c1",
     topicSlug: t.slug,
     topicTitle: t.title,
     term: i.term,
@@ -107,7 +146,7 @@ export function speakingLearnItems(t: SpeakingTopic): LearnItem[] {
 let _all: LearnItem[] | null = null;
 export function allLearnItems(): LearnItem[] {
   if (!_all) {
-    _all = [...writingTopics.flatMap(writingLearnItems), ...speakingTopics.flatMap(speakingLearnItems)];
+    _all = [...writingTopics.flatMap(writingLearnItems), ...speakingTopics.flatMap(speakingLearnItems), ...c1Topics.flatMap(c1LearnItems)];
   }
   return _all;
 }
@@ -118,8 +157,8 @@ export function getLearnItem(key: string): LearnItem | undefined {
   return _byKey.get(key);
 }
 
-export const videosForTopic = (module: "writing" | "speaking", slug: string) =>
+export const videosForTopic = (module: Module, slug: string) =>
   VIDEO_RESOURCES.filter((v) => v.module === module && v.topicSlug === slug);
 
 export * from "./types";
-export { checkWritingTopic, checkSpeakingTopic, contentTracker } from "./checks";
+export { checkWritingTopic, checkSpeakingTopic, checkC1Topic, writingSpeakingTerms, contentTracker } from "./checks";

@@ -1,11 +1,12 @@
 import { DEFAULT_SRS, isDue, newCard, review, type Card, type Grade, type SrsConfig } from "./srs";
 import { ACHIEVEMENTS, MISSION_POOL, WEEKLY_CHALLENGE, XP_RULES, missionsForDate, type MissionMetric } from "./gamification";
-import type { ItemKind, Module } from "@/content/types";
+import { moduleOfKey, type ItemKind, type Module } from "@/content/types";
 
 export interface DayStats {
   xp: number;
   writing: number; // answers in writing activities
   speaking: number;
+  c1?: number;
   sessions: number;
 }
 
@@ -45,6 +46,7 @@ export interface TeacherClass {
   joinCode: string;
   writingTopics: string[];
   speakingTopics: string[];
+  c1Topics?: string[];
   createdAt: string;
 }
 
@@ -166,6 +168,7 @@ function addXp(s: LearnerState, xp: number, now: Date, module?: Module | "mixed"
     xp: d.xp + xp,
     writing: d.writing + (module === "writing" ? answers : 0),
     speaking: d.speaking + (module === "speaking" ? answers : 0),
+    c1: (d.c1 ?? 0) + (module === "c1" ? answers : 0),
   };
   return { ...s, xp: s.xp + xp, days: { ...s.days, [today]: nd }, records: { ...s.records, bestDayXp: Math.max(s.records.bestDayXp, nd.xp) } };
 }
@@ -187,7 +190,7 @@ function bump(s: LearnerState, metric: MissionMetric, by: number, now: Date): Le
   return bonus ? addXp(next, bonus, now) : next;
 }
 
-const metricForKind = (kind: string): MissionMetric => (kind === "writing" ? "writingLearned" : kind === "idiom" ? "idiomsPractised" : "speakingLearned");
+const metricForKind = (kind: string): MissionMetric => (kind === "writing" || kind === "c1" ? "writingLearned" : kind === "idiom" ? "idiomsPractised" : "speakingLearned");
 
 /** Record one answer to an item: updates its card, XP and missions. */
 export function recordAnswer(s: LearnerState, itemKey: string, correct: boolean, now: Date, grade?: Grade): LearnerState {
@@ -198,7 +201,7 @@ export function recordAnswer(s: LearnerState, itemKey: string, correct: boolean,
   const g: Grade = grade ?? (correct ? 2 : 0);
   const updated = review(card, g, now, next.settings.srs);
   next = { ...next, cards: { ...next.cards, [itemKey]: updated } };
-  const module: Module = itemKey.startsWith("writing:") ? "writing" : "speaking";
+  const module: Module = moduleOfKey(itemKey);
   let xp = correct ? XP_RULES.correctAnswer : 0;
   if (!existing && correct) {
     xp += XP_RULES.newItemLearned;
@@ -301,11 +304,11 @@ export const updateNotebookEntry = (s: LearnerState, id: string, patch: Partial<
 // ---------- queries ----------
 
 export function dueCards(s: LearnerState, now: Date, module?: Module): Card[] {
-  return Object.values(s.cards).filter((c) => isDue(c, now) && c.reps + c.lapses > 0 && (!module || (module === "writing" ? c.key.startsWith("writing:") : !c.key.startsWith("writing:"))));
+  return Object.values(s.cards).filter((c) => isDue(c, now) && c.reps + c.lapses > 0 && (!module || moduleOfKey(c.key) === module));
 }
 
 export function moduleStats(s: LearnerState, module: Module) {
-  const cards = Object.values(s.cards).filter((c) => (module === "writing" ? c.key.startsWith("writing:") : !c.key.startsWith("writing:")));
+  const cards = Object.values(s.cards).filter((c) => moduleOfKey(c.key) === module);
   const correct = cards.reduce((a, c) => a + c.correct, 0);
   const wrong = cards.reduce((a, c) => a + c.wrong, 0);
   return {

@@ -5,7 +5,7 @@ import { useStore } from "@/lib/data/store";
 import { levelFor, missionsForDate, WEEKLY_CHALLENGE } from "@/lib/engine/gamification";
 import { daysAway, dueCards, lastNDays, moduleStats, dateKey } from "@/lib/engine/state";
 import { recommendNext } from "@/lib/engine/recommend";
-import { speakingTopics, writingTopics } from "@/content";
+import { c1Topics, speakingTopics, writingTopics } from "@/content";
 import { Bar, ProgressRing } from "@/components/ui";
 
 export default function Dashboard() {
@@ -17,6 +17,7 @@ export default function Dashboard() {
   const todayXp = state.days[dateKey(now)]?.xp ?? 0;
   const w = moduleStats(state, "writing");
   const s = moduleStats(state, "speaking");
+  const c = moduleStats(state, "c1");
   const due = dueCards(state, now);
   const week = lastNDays(state, now, 7);
   const maxXp = Math.max(30, ...week.map((d) => d.xp));
@@ -27,6 +28,7 @@ export default function Dashboard() {
   const wItems = writingTopics.reduce((a, t) => a + t.items.length, 0);
   const sItems = speakingTopics.reduce((a, t) => a + t.items.length, 0);
   const idioms = speakingTopics.reduce((a, t) => a + t.idioms.length, 0);
+  const cItems = c1Topics.reduce((a, t) => a + t.items.length, 0);
   const hour = now.getHours();
   const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
@@ -86,7 +88,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Link href="/writing" className="card group block border-brand-100 transition hover:shadow-md">
           <div className="flex items-center justify-between">
             <span className="text-2xl">🖋️</span>
@@ -114,6 +116,20 @@ export default function Dashboard() {
             <div><div className="font-bold">{s.due}</div><div className="text-xs text-muted">to review</div></div>
           </div>
           <div className="mt-3"><Bar value={sItems + idioms ? s.learned / (sItems + idioms) : 0} color="bg-speak" /></div>
+        </Link>
+        <Link href="/c1" className="card group block border-c1/20 transition hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <span className="text-2xl">🚀</span>
+            <span className="chip">Advanced</span>
+          </div>
+          <div className="mt-2 text-lg font-bold">C1 Vocabulary</div>
+          <p className="text-sm text-muted">25 topics · {cItems} of 625 C1 words available</p>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+            <div><div className="font-bold">{c.learned}</div><div className="text-xs text-muted">learned</div></div>
+            <div><div className="font-bold">{c.mastered}</div><div className="text-xs text-muted">mastered</div></div>
+            <div><div className="font-bold">{c.due}</div><div className="text-xs text-muted">to review</div></div>
+          </div>
+          <div className="mt-3"><Bar value={cItems ? c.learned / cItems : 0} color="bg-c1" /></div>
         </Link>
       </div>
 
@@ -171,7 +187,7 @@ export default function Dashboard() {
           <ul className="mt-2 divide-y divide-line text-sm">
             {state.activity.slice(0, 5).map((a) => (
               <li key={a.at} className="flex items-center justify-between py-2">
-                <span>{a.module === "writing" ? "🖋️" : a.module === "speaking" ? "🎙️" : "🎯"} {a.title}</span>
+                <span>{a.module === "writing" ? "🖋️" : a.module === "speaking" ? "🎙️" : a.module === "c1" ? "🚀" : "🎯"} {a.title}</span>
                 <span className="text-muted">{a.total ? `${a.correct}/${a.total} · ` : ""}{new Date(a.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
               </li>
             ))}

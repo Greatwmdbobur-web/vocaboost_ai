@@ -1,11 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
-import { allLearnItems, speakingTopics, writingTopics } from "@/content";
+import { allLearnItems, c1Topics, speakingTopics, writingTopics } from "@/content";
+import type { Module } from "@/content/types";
 import { buildQuiz, type Difficulty, type QType } from "@/lib/engine/questions";
 import { QuestionRunner } from "@/components/QuestionRunner";
 import { PageHeader } from "@/components/ui";
 
-const QUIZ_TYPES: { id: string; name: string; types: QType[]; module?: "writing" | "speaking" }[] = [
+const QUIZ_TYPES: { id: string; name: string; types: QType[]; modules?: Module[] }[] = [
   { id: "mc", name: "Multiple choice", types: ["definition"] },
   { id: "matching", name: "Word–definition matching", types: ["term-from-definition"] },
   { id: "picture", name: "Picture identification", types: ["picture"] },
@@ -13,32 +14,35 @@ const QUIZ_TYPES: { id: string; name: string; types: QType[]; module?: "writing"
   { id: "spelling", name: "Spelling test", types: ["listen-spell", "spelling"] },
   { id: "missing", name: "Missing word", types: ["gap-fill-choice"] },
   { id: "collocation", name: "Collocations", types: ["collocation"] },
-  { id: "synonym", name: "Synonyms", types: ["synonym"], module: "writing" },
-  { id: "idiom", name: "Idiom meanings", types: ["idiom-meaning"], module: "speaking" },
+  { id: "synonym", name: "Synonyms", types: ["synonym"], modules: ["writing", "c1"] },
+  { id: "idiom", name: "Idiom meanings", types: ["idiom-meaning"], modules: ["speaking"] },
   { id: "context", name: "Contextual usage", types: ["usage", "context-uz"] },
-  { id: "academic", name: "Academic vocabulary", types: ["term-from-definition", "gap-fill-choice", "collocation", "error-correction", "usage"], module: "writing" },
-  { id: "conversational", name: "Conversational expressions", types: ["term-from-definition", "gap-fill-choice", "phrase-completion", "register"], module: "speaking" },
+  { id: "academic", name: "Academic vocabulary", types: ["term-from-definition", "gap-fill-choice", "collocation", "error-correction", "usage"], modules: ["writing", "c1"] },
+  { id: "conversational", name: "Conversational expressions", types: ["term-from-definition", "gap-fill-choice", "phrase-completion", "register"], modules: ["speaking"] },
 ];
+
+const MODULE_NAME: Record<Module, string> = { writing: "Writing", speaking: "Speaking", c1: "C1 Vocabulary" };
 
 export default function QuizPage() {
   const [typeId, setTypeId] = useState("mc");
-  const [module, setModule] = useState<"all" | "writing" | "speaking">("all");
+  const [module, setModule] = useState<"all" | Module>("all");
   const [topic, setTopic] = useState("all");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [timed, setTimed] = useState(false);
   const [run, setRun] = useState(0);
   const qt = QUIZ_TYPES.find((q) => q.id === typeId)!;
-  const effModule = qt.module ?? module;
+  const allowed: Module[] = qt.modules ?? ["writing", "speaking", "c1"];
+  const effModule: "all" | Module = allowed.length === 1 ? allowed[0] : module !== "all" && allowed.includes(module) ? module : "all";
 
   const pool = useMemo(() => {
-    let items = allLearnItems();
+    let items = allLearnItems().filter((i) => allowed.includes(i.module));
     if (effModule !== "all") items = items.filter((i) => i.module === effModule);
     if (topic !== "all") items = items.filter((i) => `${i.module}:${i.topicSlug}` === topic);
     return items;
-  }, [effModule, topic]);
+  }, [effModule, topic, typeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const questions = useMemo(() => (run ? buildQuiz(qt.types, pool, pool, difficulty, 10, Math.random) : []), [run]); // eslint-disable-line react-hooks/exhaustive-deps
-  const topics = [...writingTopics.filter((t) => t.items.length).map((t) => ({ v: `writing:${t.slug}`, l: `Writing: ${t.title}`, m: "writing" })), ...speakingTopics.filter((t) => t.items.length).map((t) => ({ v: `speaking:${t.slug}`, l: `Speaking: ${t.title}`, m: "speaking" }))].filter((t) => effModule === "all" || t.m === effModule);
+  const topics = [...writingTopics.filter((t) => t.items.length).map((t) => ({ v: `writing:${t.slug}`, l: `Writing: ${t.title}`, m: "writing" })), ...speakingTopics.filter((t) => t.items.length).map((t) => ({ v: `speaking:${t.slug}`, l: `Speaking: ${t.title}`, m: "speaking" })), ...c1Topics.filter((t) => t.items.length).map((t) => ({ v: `c1:${t.slug}`, l: `C1: ${t.title}`, m: "c1" }))].filter((t) => allowed.includes(t.m as Module) && (effModule === "all" || t.m === effModule));
 
   if (run && questions.length)
     return (
@@ -63,10 +67,9 @@ export default function QuizPage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
             <span className="label mb-1 block">Module</span>
-            <select className="input" value={effModule} disabled={!!qt.module} onChange={(e) => { setModule(e.target.value as "all"); setTopic("all"); }}>
-              <option value="all">Writing and Speaking</option>
-              <option value="writing">Writing</option>
-              <option value="speaking">Speaking</option>
+            <select className="input" value={effModule} disabled={allowed.length === 1} onChange={(e) => { setModule(e.target.value as "all" | Module); setTopic("all"); }}>
+              <option value="all">{allowed.length === 3 ? "All modules" : allowed.map((m) => MODULE_NAME[m]).join(" and ")}</option>
+              {allowed.map((m) => <option key={m} value={m}>{MODULE_NAME[m]}</option>)}
             </select>
           </label>
           <label className="text-sm">

@@ -1,12 +1,13 @@
-import { contentTracker, speakingTopics, writingTopics, videosForTopic, ITEMS_PER_TOPIC } from "@/content";
+import { c1Topics, contentTracker, speakingTopics, writingTopics, videosForTopic, ITEMS_PER_TOPIC } from "@/content";
 import { PageHeader, StatusBadge } from "@/components/ui";
 
 export const metadata = { title: "Content tracker" };
 
 export default function ContentPage() {
-  const rows = contentTracker(writingTopics, speakingTopics, (m, s) => videosForTopic(m, s).length);
+  const rows = contentTracker(writingTopics, speakingTopics, (m, s) => videosForTopic(m, s).length, c1Topics);
   const w = rows.filter((r) => r.module === "writing");
   const s = rows.filter((r) => r.module === "speaking");
+  const c = rows.filter((r) => r.module === "c1");
   const sum = (rs: typeof rows, f: (r: (typeof rows)[number]) => number) => rs.reduce((a, r) => a + f(r), 0);
   const tile = (label: string, value: string) => (
     <div className="card p-4"><div className="text-2xl font-bold">{value}</div><div className="text-xs text-muted">{label}</div></div>
@@ -45,7 +46,8 @@ export default function ContentPage() {
         {tile("Writing items (of 625)", String(sum(w, (r) => r.items)))}
         {tile("Speaking items (of 625)", String(sum(s, (r) => r.items)))}
         {tile("Idioms (of 125+)", String(sum(s, (r) => r.idioms ?? 0)))}
-        {tile("Topics reviewed (of 50)", String(rows.filter((r) => r.status === "reviewed").length))}
+        {tile("C1 items (of 625)", String(sum(c, (r) => r.items)))}
+        {tile("Topics reviewed (of 75)", String(rows.filter((r) => r.status === "reviewed").length))}
         {tile("Topics passing checks", String(rows.filter((r) => r.status === "checked" || r.status === "reviewed").length))}
         {tile("Licensed videos", String(sum(rows, (r) => r.videos)))}
         {tile("Recorded audio", "0 (browser TTS)")}
@@ -55,7 +57,9 @@ export default function ContentPage() {
       {table(w, false)}
       <h2 className="text-lg font-bold">Speaking</h2>
       {table(s, true)}
-      <p className="text-xs text-muted">Checks: exactly 25 items, at least 5 idioms (Speaking), all fields present, IPA in slashes, valid CEFR, the item appears in its example, and no duplicates across topics. Translations, CEFR levels and naturalness still need a human reviewer.</p>
+      <h2 className="text-lg font-bold">C1 Vocabulary</h2>
+      {table(c, false)}
+      <p className="text-xs text-muted">Checks: exactly 25 items, at least 5 idioms (Speaking), all fields present, IPA in slashes, valid CEFR, the item appears in its example, and no duplicates across topics. C1 items must be CEFR C1 and must not repeat any Writing or Speaking item. Translations, CEFR levels and naturalness still need a human reviewer.</p>
     </div>
   );
 }

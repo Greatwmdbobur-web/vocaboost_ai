@@ -8,8 +8,12 @@ export const CEFR_LEVELS: Cefr[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
  */
 export type ReviewStatus = "draft" | "checked" | "reviewed";
 
-export type Module = "writing" | "speaking";
-export type ItemKind = "writing" | "speaking" | "idiom";
+export type Module = "writing" | "speaking" | "c1";
+export type ItemKind = "writing" | "speaking" | "idiom" | "c1";
+
+/** Which module an item key (`writing:…`, `speaking:…`, `idiom:…`, `c1:…`) belongs to. */
+export const moduleOfKey = (key: string): Module =>
+  key.startsWith("writing:") ? "writing" : key.startsWith("c1:") ? "c1" : "speaking";
 
 export interface WritingItem {
   id: string;
@@ -39,6 +43,20 @@ export interface WritingTopic {
 }
 
 /** What a topic content file provides; titles and prompts come from meta.ts. */
+/** A topic of the separate C1 Vocabulary module: 25 advanced (C1) items. */
+export interface C1Topic {
+  number: number;
+  slug: string;
+  title: string;
+  /** One line on what the words help the learner do. */
+  focus: string;
+  /** A short writing or speaking task for "Use It". */
+  task: string;
+  status: ReviewStatus;
+  reviewedBy?: string;
+  items: WritingItem[];
+}
+
 export interface WritingTopicContent {
   status: Exclude<ReviewStatus, "checked">;
   reviewedBy?: string;
