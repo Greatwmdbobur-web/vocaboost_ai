@@ -10,6 +10,10 @@ import { content as communicationDiscourse } from "./08-communication-discourse"
 import { content as conflictResolution } from "./09-conflict-resolution";
 import { content as powerInfluence } from "./10-power-influence";
 import { content as decisionsRisk } from "./11-decisions-risk";
+import { content as successFailure } from "./12-success-failure";
+import { content as timeSequence } from "./13-time-sequence";
+import { content as quantityDegree } from "./14-quantity-degree";
+import { content as comparisonContrast } from "./15-comparison-contrast";
 
 /** C1 topic content by slug. Topics without an entry show as "in preparation". */
 export const C1_CONTENT: Record<string, WritingTopicContent> = {
@@ -24,4 +28,8 @@ export const C1_CONTENT: Record<string, WritingTopicContent> = {
   "conflict-resolution": conflictResolution,
   "power-influence": powerInfluence,
   "decisions-risk": decisionsRisk,
+  "success-failure": successFailure,
+  "time-sequence": timeSequence,
+  "quantity-degree": quantityDegree,
+  "comparison-contrast": comparisonContrast,
 };
