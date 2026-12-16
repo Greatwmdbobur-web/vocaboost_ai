@@ -22,6 +22,8 @@ import { content as relationshipsBehaviour } from "./20-relationships-behaviour"
 import { content as moneyEconomy } from "./21-money-economy";
 import { content as lawRules } from "./22-law-rules";
 import { content as natureScience } from "./23-nature-science";
+import { content as mindWellbeing } from "./24-mind-wellbeing";
+import { content as trendsData } from "./25-trends-data";
 
 /** C1 topic content by slug. Topics without an entry show as "in preparation". */
 export const C1_CONTENT: Record<string, WritingTopicContent> = {
@@ -48,4 +50,6 @@ export const C1_CONTENT: Record<string, WritingTopicContent> = {
   "money-economy": moneyEconomy,
   "law-rules": lawRules,
   "nature-science": natureScience,
+  "mind-wellbeing": mindWellbeing,
+  "trends-data": trendsData,
 };
