@@ -18,6 +18,10 @@ import { content as problemsSolutions } from "./16-problems-solutions";
 import { content as ethicsMorality } from "./17-ethics-morality";
 import { content as knowledgeLearning } from "./18-knowledge-learning";
 import { content as thinkingPerception } from "./19-thinking-perception";
+import { content as relationshipsBehaviour } from "./20-relationships-behaviour";
+import { content as moneyEconomy } from "./21-money-economy";
+import { content as lawRules } from "./22-law-rules";
+import { content as natureScience } from "./23-nature-science";
 
 /** C1 topic content by slug. Topics without an entry show as "in preparation". */
 export const C1_CONTENT: Record<string, WritingTopicContent> = {
@@ -40,4 +44,8 @@ export const C1_CONTENT: Record<string, WritingTopicContent> = {
   "ethics-morality": ethicsMorality,
   "knowledge-learning": knowledgeLearning,
   "thinking-perception": thinkingPerception,
+  "relationships-behaviour": relationshipsBehaviour,
+  "money-economy": moneyEconomy,
+  "law-rules": lawRules,
+  "nature-science": natureScience,
 };
