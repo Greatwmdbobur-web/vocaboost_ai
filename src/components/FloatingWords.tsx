@@ -14,9 +14,8 @@ type Word = {
   size: number; // rem
 };
 
-const COUNT = 22;
-
 function pick(): Word[] {
+  const COUNT = window.innerWidth < 640 ? 14 : 22;
   const pool = [
     ...writingTopics.flatMap((t) => t.items.map((i) => i.term)),
     ...speakingTopics.flatMap((t) => t.items.map((i) => i.term)),
@@ -28,7 +27,7 @@ function pick(): Word[] {
     text,
     // Spread the words over a rough grid so they don't pile up, then jitter.
     left: ((i % 4) * 25 + 4 + Math.random() * 14) % 96,
-    top: (Math.floor(i / 4) * (100 / Math.ceil(COUNT / 4)) + Math.random() * 10) % 96,
+    top: (Math.floor(i / 4) * (100 / Math.ceil(COUNT / 4)) + 4 + Math.random() * 8) % 96,
     radius: 14 + Math.round(Math.random() * 26),
     duration: 14 + Math.round(Math.random() * 16),
     delay: -Math.round(Math.random() * 30),

@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:pl-64">
       {path === "/" && (
-        <div className="bg-lime px-4 py-2 text-center text-xs font-semibold text-brand-deep sm:text-sm">
+        <div className="relative z-20 bg-lime px-4 py-2 text-center text-xs font-semibold text-brand-deep sm:text-sm">
           <span aria-hidden>⚡ </span>Learn Less Boring. Remember More. Speak Better. Write Smarter.
         </div>
       )}

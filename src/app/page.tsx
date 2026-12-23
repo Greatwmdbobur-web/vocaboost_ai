@@ -36,7 +36,7 @@ export default function Dashboard() {
   return (
     <>
     <FloatingWords />
-    <div className="relative z-10 space-y-6 [&_.card]:bg-white/85 [&_.card]:backdrop-blur-[2px]">
+    <div className="relative z-10 space-y-6 [&_.card]:bg-white/75 [&_.card]:backdrop-blur-md">
       {away !== null && away >= 3 ? (
         <div className="card border-neutral-300 bg-white">
           <div className="text-lg font-semibold">Welcome back, {state.name}! 👋</div>
