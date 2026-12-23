@@ -47,7 +47,7 @@ export function FloatingWords() {
   if (!words.length) return null;
   return (
     <div aria-hidden className="vb-float pointer-events-none fixed inset-0 z-0 overflow-hidden lg:left-64">
-      <div className="absolute left-1/2 top-1/2 w-[max(105%,210vh)] -translate-x-1/2 -translate-y-1/2 opacity-30">
+      <div className="absolute -left-[2%] top-1/2 w-[max(105%,150vh)] -translate-y-1/2 opacity-30">
         <div className="vb-flag" style={{ ["--n" as string]: FLAG_SLICES }}>
           {Array.from({ length: FLAG_SLICES }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
         </div>
