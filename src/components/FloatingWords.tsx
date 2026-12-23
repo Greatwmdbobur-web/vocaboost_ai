@@ -14,6 +14,8 @@ type Word = {
   size: number; // rem
 };
 
+const FLAG_SLICES = 40;
+
 function pick(): Word[] {
   const COUNT = window.innerWidth < 640 ? 14 : 22;
   const pool = [
@@ -37,7 +39,7 @@ function pick(): Word[] {
   }));
 }
 
-/** Home page only: vocabulary from the course drifting in slow circles behind the content. */
+/** Home page only: the flag of Uzbekistan waving at the back, with vocabulary from the course drifting in slow circles in front of it, all behind the content. */
 export function FloatingWords() {
   const [words, setWords] = useState<Word[]>([]);
   // Picked after mount so server and browser HTML match.
@@ -45,6 +47,11 @@ export function FloatingWords() {
   if (!words.length) return null;
   return (
     <div aria-hidden className="vb-float pointer-events-none fixed inset-0 z-0 overflow-hidden lg:left-64">
+      <div className="absolute left-1/2 top-1/2 w-[min(88vw,760px)] -translate-x-1/2 -translate-y-1/2 opacity-25">
+        <div className="vb-flag" style={{ ["--n" as string]: FLAG_SLICES }}>
+          {Array.from({ length: FLAG_SLICES }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
+        </div>
+      </div>
       {words.map((w) => (
         <span
           key={w.text}

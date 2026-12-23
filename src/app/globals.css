@@ -49,4 +49,15 @@ body { @apply bg-canvas text-ink antialiased; }
 @keyframes vb-bob { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .vb-orbit { animation-name: vb-orbit; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
 .vb-word { animation-name: vb-bob; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-@media (prefers-reduced-motion: reduce) { .vb-orbit, .vb-word { animation: none; } }
+/* Waving flag: the flag is cut into thin vertical slices that rise and fall one after another. */
+@keyframes vb-wave { 0%, 100% { transform: translateY(-3.5%); } 50% { transform: translateY(3.5%); } }
+.vb-flag { display: flex; aspect-ratio: 2 / 1; }
+.vb-flag > i { flex: 1 1 0; height: 100%; background-image: url("/uz-flag.svg"); background-repeat: no-repeat;
+  background-size: calc(var(--n) * 100%) 100%; background-position: calc(var(--i) * 100% / (var(--n) - 1)) 0;
+  animation: vb-wave 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.07s); }
+/* The site owner asked for movement here, so devices set to reduce motion get the same scene, slower. */
+@media (prefers-reduced-motion: reduce) {
+  .vb-orbit { animation-duration: 60s !important; }
+  .vb-word { animation: none; }
+  .vb-flag > i { animation-duration: 6s; }
+}
