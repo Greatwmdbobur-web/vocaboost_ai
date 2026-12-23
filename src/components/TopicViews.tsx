@@ -14,7 +14,7 @@ function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; labe
   return (
     <div className="-mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {tabs.map((t) => (
-        <button key={t.id} onClick={() => onChange(t.id)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${value === t.id ? "bg-brand text-white shadow-[0_4px_12px_rgba(112,0,255,0.25)]" : "bg-white text-neutral-600 ring-1 ring-line hover:bg-brand-50 hover:text-brand"}`}>
+        <button key={t.id} onClick={() => onChange(t.id)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${value === t.id ? "bg-brand text-white shadow-[0_4px_12px_rgba(0,97,254,0.22)]" : "bg-white text-neutral-600 ring-1 ring-line hover:bg-brand-50 hover:text-brand"}`}>
           {t.label}
         </button>
       ))}

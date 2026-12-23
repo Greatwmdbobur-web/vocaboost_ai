@@ -4,7 +4,7 @@
   "description": "Learn Less Boring. Remember More. Speak Better. Write Smarter.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f5f8",
-  "theme_color": "#7000ff",
+  "background_color": "#f7f5f2",
+  "theme_color": "#0061fe",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

@@ -7,6 +7,7 @@ import { daysAway, dueCards, lastNDays, moduleStats, dateKey } from "@/lib/engin
 import { recommendNext } from "@/lib/engine/recommend";
 import { c1Topics, speakingTopics, writingTopics } from "@/content";
 import { Bar, ProgressRing } from "@/components/ui";
+import { FloatingWords } from "@/components/FloatingWords";
 
 export default function Dashboard() {
   const { state, ready } = useStore();
@@ -33,7 +34,9 @@ export default function Dashboard() {
   const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="space-y-6">
+    <>
+    <FloatingWords />
+    <div className="relative z-10 space-y-6 [&_.card]:bg-white/85 [&_.card]:backdrop-blur-[2px]">
       {away !== null && away >= 3 ? (
         <div className="card border-neutral-300 bg-white">
           <div className="text-lg font-semibold">Welcome back, {state.name}! 👋</div>
@@ -41,17 +44,20 @@ export default function Dashboard() {
           <Link href="/just5" className="btn-speak mt-3">Start a 5-minute restart</Link>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand to-[#9b4dff] p-5 text-white shadow-[0_10px_30px_rgba(112,0,255,0.25)] sm:p-7">
-          <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-sun/90" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-16 right-16 h-32 w-32 rounded-full bg-white/10" />
-          <div className="relative max-w-[75%] sm:max-w-none">
-            <h1 className="text-2xl font-extrabold tracking-tight lg:text-3xl">{greet}, {state.name}</h1>
-            <p className="mt-1 text-sm text-white/85">Learn Less Boring. Remember More. Speak Better. Write Smarter.</p>
+        <section className="relative overflow-hidden rounded-xl bg-brand-deep px-5 py-9 text-center text-white sm:px-10 sm:py-14">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_25%_20%,#0b1f9e_0%,transparent_70%),radial-gradient(55%_75%_at_60%_30%,#0061fe_0%,transparent_75%),radial-gradient(50%_70%_at_90%_80%,#1a7fc4_0%,transparent_75%),linear-gradient(180deg,#0040d8_0%,#0061fe_55%,#4f86c9_100%)]" />
+          <div className="relative mx-auto max-w-2xl">
+            <span className="inline-flex items-center rounded-full border border-white/70 px-3.5 py-1 text-xs font-semibold sm:text-sm">Level {lvl.index} · {lvl.name}</span>
+            <h1 className="mt-4 text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{greet}, {state.name}</h1>
+            <p className="mx-auto mt-3 max-w-md text-sm text-white/90 sm:text-base">One short session a day keeps the words fresh. Not feeling it? Start tiny.</p>
+            <Link href="/just5" className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-lg border-2 border-white px-6 py-3 text-sm font-semibold transition hover:bg-white hover:text-brand sm:text-base">
+              ⏱️ Just 5 Minutes <span aria-hidden>→</span>
+            </Link>
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
+      <div className="grid gap-4 md:grid-cols-2">
         <div className="card flex items-center gap-4">
           <ProgressRing value={todayXp / state.settings.dailyTargetXp}>
             <div>
@@ -74,14 +80,9 @@ export default function Dashboard() {
           <div className="mt-2"><Bar value={lvl.progress} /></div>
           <div className="mt-1 text-xs text-muted">{lvl.nextName ? `${lvl.xpForNext - lvl.xpIntoLevel} XP to ${lvl.nextName}` : "Top level reached"}</div>
         </div>
-        <Link href="/just5" className="card flex flex-col items-center justify-center border-sun bg-sun text-center text-ink transition hover:bg-sun-dark md:w-44">
-          <span className="text-3xl">⏱️</span>
-          <span className="mt-1 font-extrabold">Just 5 Minutes</span>
-          <span className="text-xs text-ink/75">Not feeling it? Start tiny.</span>
-        </Link>
       </div>
 
-      <div className="card border-brand-200 bg-brand-50">
+      <div className="card border-brand-200">
         <div className="label text-brand">Recommended next</div>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -158,7 +159,7 @@ export default function Dashboard() {
               );
             })}
           </ul>
-          <div className="mt-4 rounded-xl bg-sun-50 p-3 text-sm">
+          <div className="mt-4 rounded-lg bg-lime-50 p-3 text-sm">
             <span className="font-semibold">Weekly challenge:</span> {WEEKLY_CHALLENGE.text} ({state.weekly.days.length}/{WEEKLY_CHALLENGE.target}) {state.weekly.done ? "✅" : `· +${WEEKLY_CHALLENGE.xp} XP`}
           </div>
         </div>
@@ -199,5 +200,6 @@ export default function Dashboard() {
         )}
       </div>
     </div>
+    </>
   );
 }
