@@ -18,7 +18,7 @@ export function ProgressRing({ value, size = 88, stroke = 9, color = "#7000ff", 
 
 export function Bar({ value, color = "bg-brand" }: { value: number; color?: string }) {
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
+    <div className="h-2 w-full overflow-hidden rounded-full bg-[#ebe7f4]">
       <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`, transition: "width .5s" }} />
     </div>
   );
