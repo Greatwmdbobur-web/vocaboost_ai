@@ -7,8 +7,8 @@ export function Logo({ size = 32 }: { size?: number }) {
       <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#0057ff" />
-            <stop offset="1" stopColor="#0046cc" />
+            <stop offset="0" stopColor="#7000ff" />
+            <stop offset="1" stopColor="#5a00cf" />
           </linearGradient>
         </defs>
         <rect width="40" height="40" rx="11" fill={`url(#${gid})`} />

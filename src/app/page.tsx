@@ -41,9 +41,13 @@ export default function Dashboard() {
           <Link href="/just5" className="btn-speak mt-3">Start a 5-minute restart</Link>
         </div>
       ) : (
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">{greet}, {state.name}</h1>
-          <p className="text-sm text-muted">Learn Less Boring. Remember More. Speak Better. Write Smarter.</p>
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand to-[#9b4dff] p-5 text-white shadow-[0_10px_30px_rgba(112,0,255,0.25)] sm:p-7">
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-sun/90" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-16 right-16 h-32 w-32 rounded-full bg-white/10" />
+          <div className="relative max-w-[75%] sm:max-w-none">
+            <h1 className="text-2xl font-extrabold tracking-tight lg:text-3xl">{greet}, {state.name}</h1>
+            <p className="mt-1 text-sm text-white/85">Learn Less Boring. Remember More. Speak Better. Write Smarter.</p>
+          </div>
         </div>
       )}
 
@@ -70,15 +74,15 @@ export default function Dashboard() {
           <div className="mt-2"><Bar value={lvl.progress} /></div>
           <div className="mt-1 text-xs text-muted">{lvl.nextName ? `${lvl.xpForNext - lvl.xpIntoLevel} XP to ${lvl.nextName}` : "Top level reached"}</div>
         </div>
-        <Link href="/just5" className="card flex flex-col items-center justify-center bg-brand text-center text-white hover:bg-brand-dark md:w-44">
+        <Link href="/just5" className="card flex flex-col items-center justify-center border-sun bg-sun text-center text-ink transition hover:bg-sun-dark md:w-44">
           <span className="text-3xl">⏱️</span>
-          <span className="mt-1 font-bold">Just 5 Minutes</span>
-          <span className="text-xs opacity-90">Not feeling it? Start tiny.</span>
+          <span className="mt-1 font-extrabold">Just 5 Minutes</span>
+          <span className="text-xs text-ink/75">Not feeling it? Start tiny.</span>
         </Link>
       </div>
 
-      <div className="card border-brand-200">
-        <div className="label">Recommended next</div>
+      <div className="card border-brand-200 bg-brand-50">
+        <div className="label text-brand">Recommended next</div>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="font-semibold">{rec.title}</div>
@@ -154,7 +158,7 @@ export default function Dashboard() {
               );
             })}
           </ul>
-          <div className="mt-4 rounded-xl bg-neutral-50 p-3 text-sm">
+          <div className="mt-4 rounded-xl bg-sun-50 p-3 text-sm">
             <span className="font-semibold">Weekly challenge:</span> {WEEKLY_CHALLENGE.text} ({state.weekly.days.length}/{WEEKLY_CHALLENGE.target}) {state.weekly.done ? "✅" : `· +${WEEKLY_CHALLENGE.xp} XP`}
           </div>
         </div>
